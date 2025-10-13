@@ -320,13 +320,13 @@ COMMAND_HANDLER(handle_etrace_info_command)
 	etrace_read_reg(target, ETRACE_FLG, &full_flag);
 
 	command_print(CMD, "ATB2AXI Addr: %#x", atb2axi_config_addr);
-	command_print(CMD, "Buffer  Addr: %#lx", buffer_addr);
+	command_print(CMD, "Buffer  Addr: %#lx", (unsigned long)buffer_addr);
 	command_print(CMD, "Buffer  Size: %#x", buffer_size);
 	command_print_sameline(CMD, "Buffer Status: ");
 	if (full_flag) {
-		command_print(CMD, "used 100%% from %#lx [wraped]", buffer_addr + end_offset);
+		command_print(CMD, "used 100%% from %#lx [wraped]", (unsigned long)(buffer_addr + end_offset));
 	} else {
-		command_print(CMD, "used %d%% from %#lx to %#lx", (end_offset * 100) / buffer_size, buffer_addr, buffer_addr + end_offset);
+		command_print(CMD, "used %d%% from %#lx to %#lx", (end_offset * 100) / buffer_size, (unsigned long)buffer_addr, (unsigned long)(buffer_addr + end_offset));
 	}
 
 	return ERROR_OK;

@@ -237,9 +237,9 @@ static int gd32vw55x_ob_get(struct flash_bank *bank)
 	gd32vw55x_info->option_bytes.wrp[1] = fmc_obwrp1_reg;
 
 	if (fmc_obstat_reg & (BIT(2)))
-		LOG_INFO("GD32: Get option bytes ... device erase\program protection bit set");
+		LOG_INFO("GD32: Get option bytes ... device erase\nprogram protection bit set");
 	else
-		LOG_INFO("GD32: Get option bytes ... device no erase\program protection bit set");
+		LOG_INFO("GD32: Get option bytes ... device no erase\nprogram protection bit set");
 
 	return ERROR_OK;
 }
@@ -248,7 +248,7 @@ static int gd32vw55x_ob_reload(struct flash_bank *bank)
 {
 	uint32_t retry = 100;
 	struct target *target = bank->target;
-	uint32_t fmc_ctl_reg, fmc_obr_reg, fmc_obstat_reg;
+	uint32_t fmc_ctl_reg;
 
 	/* read current options */
 	gd32vw55x_ob_get(bank);
@@ -291,7 +291,7 @@ static int gd32vw55x_ob_erase(struct flash_bank *bank)
 	uint32_t retry = 100;
 	struct gd32vw55x_flash_bank *gd32vw55x_info = NULL;
 	struct target *target = bank->target;
-	uint32_t fmc_ctl_reg, fmc_obr_reg, fmc_obstat_reg;
+	uint32_t fmc_ctl_reg, fmc_obr_reg;
 	gd32vw55x_info = bank->driver_priv;
 
 	/* read current options */
@@ -420,7 +420,7 @@ static int gd32vw55x_protect_check(struct flash_bank *bank)
 	struct gd32vw55x_flash_bank *gd32vw55x_info = bank->driver_priv;
 
 	uint32_t fmc_obwrp0_reg, fmc_obwrp1_reg;
-	uint32_t i, s;
+	uint32_t i;
 	unsigned int num_bits;
 	int set, set0, set1;
 
@@ -528,9 +528,8 @@ static int gd32vw55x_protect(struct flash_bank *bank, int set, unsigned int firs
 	struct gd32vw55x_flash_bank *gd32vw55x_info = NULL;
 	struct target *target = bank->target;
 	uint32_t wrp_tmp[2] = {0xFFFFFFFF, 0xFFFFFFFF};
-	unsigned int i, reg, bit;
 	int status;
-	uint32_t fmc_obwrp0_reg, fmc_obwrp1_reg, ob_spc_user, start0, start1, end0, end1;
+	uint32_t fmc_obwrp0_reg, fmc_obwrp1_reg;
 
 	gd32vw55x_info = bank->driver_priv;
 
@@ -955,7 +954,7 @@ COMMAND_HANDLER(gd32vw55x_handle_unlock_command)
 
 COMMAND_HANDLER(gd32vw55x_handle_ob_reload_command)
 {
-	struct target *target = NULL;
+	// struct target *target = NULL;
 
 	if (CMD_ARGC < 1)
 		return ERROR_COMMAND_SYNTAX_ERROR;
@@ -975,7 +974,7 @@ COMMAND_HANDLER(gd32vw55x_handle_ob_reload_command)
 
 COMMAND_HANDLER(gd32vw55x_handle_ob_read_command)
 {
-	uint32_t fmc_obstat_reg, fmc_obr_reg, fmc_obuser_reg, fmc_obwrp0_reg, fmc_obwrp1_reg ;
+	uint32_t fmc_obstat_reg, fmc_obr_reg, fmc_obwrp0_reg, fmc_obwrp1_reg ;
 	struct target *target = NULL;
 
 	if (CMD_ARGC < 1)
@@ -1019,9 +1018,9 @@ COMMAND_HANDLER(gd32vw55x_handle_ob_read_command)
 		command_print(CMD, "No security protection");
 
 	if ((fmc_obstat_reg >> 2) & 1)
-		command_print(CMD, "erase\program protection on");
+		command_print(CMD, "erase\nprogram protection on");
 	else
-		command_print(CMD, "No erase\program protection");
+		command_print(CMD, "No erase\nprogram protection");
 	return ERROR_OK;
 }
 
@@ -1029,8 +1028,8 @@ COMMAND_HANDLER(gd32vw55x_handle_ob_write_command)
 {
 	struct target *target = NULL;
 	struct gd32vw55x_flash_bank *gd32vw55x_info = NULL;
-	uint32_t obwrp0, obwrp1, user;
-	uint8_t spc, tzen;
+	uint32_t obwrp1, user;
+	uint8_t spc;
 	uint32_t value = 0;
 
 	if (CMD_ARGC < 3)
@@ -1065,7 +1064,7 @@ COMMAND_HANDLER(gd32vw55x_handle_ob_write_command)
 		gd32vw55x_info->option_bytes.spc = spc;
 		LOG_INFO("secmcfg0 = value = %x", value);
 	} else if (strcmp("WRP0", CMD_ARGV[1]) == 0) {
-		obwrp0 = value;
+		//obwrp0 = value;
 		gd32vw55x_info->option_bytes.wrp[0] = value;
 		LOG_INFO("WRP0 = value = %x", value);
 	} else if (strcmp("WRP1", CMD_ARGV[1]) == 0) {

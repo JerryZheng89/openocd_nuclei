@@ -3278,9 +3278,9 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 
 	/* ID and version */
 	if (riscv_get_register(target, &csr_marchid, CSR_MARCHID + GDB_REGNO_CSR0) == ERROR_OK)
-		command_print(CMD, "         MARCHID: %lx", csr_marchid);
+		command_print(CMD, "         MARCHID: %lx", (unsigned long)csr_marchid);
 	if (riscv_get_register(target, &csr_mimpid, CSR_MIMPID + GDB_REGNO_CSR0) == ERROR_OK)
-		command_print(CMD, "          MIMPID: %lx", csr_mimpid);
+		command_print(CMD, "          MIMPID: %lx", (unsigned long)csr_mimpid);
 
 	/* ISA */
 	if (riscv_get_register(target, &csr_misa, CSR_MISA + GDB_REGNO_CSR0) == ERROR_OK) {
@@ -3411,12 +3411,12 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 		if (riscv_get_register(target, &csr_mtlbcfg, CSR_MTLBCFG_INFO + GDB_REGNO_CSR0) == ERROR_OK) {
 			command_print_sameline(CMD, "             TLB:");
 			command_print(CMD, " MainTLB(set=%lu way=%lu entry=%lu ecc=%lu) ITLB(entry=%lu) DTLB(entry=%lu)",
-						POWER_FOR_TWO(EXTRACT_FIELD(csr_mtlbcfg, 0xF) + 3),
-						EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 4) + 1,
-						LINESZ(EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 7)),
-						EXTRACT_FIELD(csr_mtlbcfg, 0x1 << 10),
-						LINESZ(EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 16)),
-						LINESZ(EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 19)));
+						(unsigned long)POWER_FOR_TWO(EXTRACT_FIELD(csr_mtlbcfg, 0xF) + 3),
+						(unsigned long)EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 4) + 1,
+						(unsigned long)LINESZ(EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 7)),
+						(unsigned long)EXTRACT_FIELD(csr_mtlbcfg, 0x1 << 10),
+						(unsigned long)LINESZ(EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 16)),
+						(unsigned long)LINESZ(EXTRACT_FIELD(csr_mtlbcfg, 0x7 << 19)));
 		}
 	}
 
@@ -3425,30 +3425,30 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 		if (riscv_get_register(target, &csr_mirgb, CSR_MIRGB_INFO + GDB_REGNO_CSR0) == ERROR_OK) {
 			command_print_sameline(CMD, "         IREGION:");
 			iregion_base = csr_mirgb & (~0x3FF);
-			command_print_sameline(CMD, " %#lx", iregion_base);
+			command_print_sameline(CMD, " %#lx", (unsigned long)iregion_base);
 			print_size(POWER_FOR_TWO(EXTRACT_FIELD(csr_mirgb, 0x1F << 1) - 1) * KB);
 			command_print(CMD, " ");
 			command_print(CMD, "                  Unit        Size        Address");
-			command_print(CMD, "                  INFO        64KB        %#lx", iregion_base);
-			command_print(CMD, "                  DEBUG       64KB        %#lx", iregion_base + 0x10000);
+			command_print(CMD, "                  INFO        64KB        %#lx", (unsigned long)iregion_base);
+			command_print(CMD, "                  DEBUG       64KB        %#lx", (unsigned long)(iregion_base + 0x10000));
 			if (csr_mcfg & BIT(2))
-				command_print(CMD, "                  ECLIC       64KB        %#lx", iregion_base + 0x20000);
-			command_print(CMD, "                  TIMER       64KB        %#lx", iregion_base + 0x30000);
+				command_print(CMD, "                  ECLIC       64KB        %#lx", (unsigned long)(iregion_base + 0x20000));
+			command_print(CMD, "                  TIMER       64KB        %#lx", (unsigned long)(iregion_base + 0x30000));
 			if (csr_mcfg & BIT(11))
-				command_print(CMD, "                  SMP&CC      64KB        %#lx", iregion_base + 0x40000);
+				command_print(CMD, "                  SMP&CC      64KB        %#lx", (unsigned long)(iregion_base + 0x40000));
 			riscv_reg_t smp_cfg = 0;
 			target_read_memory(target, iregion_base + 0x40004, 4, 1, (uint8_t *)&smp_cfg);
 			if ((csr_mcfg & BIT(2)) && (EXTRACT_FIELD(smp_cfg, 0x1F << 1) >= 2))
-				command_print(CMD, "                  CIDU        64KB        %#lx", iregion_base + 0x50000);
+				command_print(CMD, "                  CIDU        64KB        %#lx", (unsigned long)(iregion_base + 0x50000));
 			if (csr_mcfg & BIT(3))
-				command_print(CMD, "                  PLIC        64MB        %#lx", iregion_base + 0x4000000);
+				command_print(CMD, "                  PLIC        64MB        %#lx", (unsigned long)(iregion_base + 0x4000000));
 			/* SMP */
 			if (csr_mcfg & BIT(11)) {
 				command_print_sameline(CMD, "         SMP_CFG:");
-				command_print_sameline(CMD, " CC_PRESENT=%ld", EXTRACT_FIELD(smp_cfg, 0x1));
-				command_print_sameline(CMD, " SMP_CORE_NUM=%ld", EXTRACT_FIELD(smp_cfg, 0x3F << 1));
-				command_print_sameline(CMD, " IOCP_NUM=%ld", EXTRACT_FIELD(smp_cfg, 0x3F << 7));
-				command_print(CMD, " PMON_NUM=%ld", EXTRACT_FIELD(smp_cfg, 0x3F << 13));
+				command_print_sameline(CMD, " CC_PRESENT=%ld", (long)EXTRACT_FIELD(smp_cfg, 0x1));
+				command_print_sameline(CMD, " SMP_CORE_NUM=%ld",(long) EXTRACT_FIELD(smp_cfg, 0x3F << 1));
+				command_print_sameline(CMD, " IOCP_NUM=%ld", (long)EXTRACT_FIELD(smp_cfg, 0x3F << 7));
+				command_print(CMD, " PMON_NUM=%ld", (long)EXTRACT_FIELD(smp_cfg, 0x3F << 13));
 			}
 			/* ECLIC */
 			if (csr_mcfg & BIT(2)) {
@@ -3459,11 +3459,11 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 				riscv_reg_t clic_mth = 0;
 				target_read_memory(target, iregion_base + 0x20008, 4, 1, (uint8_t *)&clic_mth);
 				command_print_sameline(CMD, "           ECLIC:");
-				command_print_sameline(CMD, " VERSION=0x%x", EXTRACT_FIELD(clic_info, 0xFF << 13));
-				command_print_sameline(CMD, " NUM_INTERRUPT=%x", EXTRACT_FIELD(clic_info, 0xFFF));
-				command_print_sameline(CMD, " CLICINTCTLBITS=%x", EXTRACT_FIELD(clic_info, 0xF << 21));
-				command_print_sameline(CMD, " MTH=%x", EXTRACT_FIELD(clic_mth, 0xFF << 24));
-				command_print(CMD, " NLBITS=%x", EXTRACT_FIELD(clic_cfg, 0xF << 1));
+				command_print_sameline(CMD, " VERSION=0x%x",(unsigned int)EXTRACT_FIELD(clic_info, 0xFF << 13));
+				command_print_sameline(CMD, " NUM_INTERRUPT=%x", (unsigned int)EXTRACT_FIELD(clic_info, 0xFFF));
+				command_print_sameline(CMD, " CLICINTCTLBITS=%x", (unsigned int)EXTRACT_FIELD(clic_info, 0xF << 21));
+				command_print_sameline(CMD, " MTH=%x", (unsigned int)EXTRACT_FIELD(clic_mth, 0xFF << 24));
+				command_print(CMD, " NLBITS=%x", (unsigned int)EXTRACT_FIELD(clic_cfg, 0xF << 1));
 			}
 			/* L2CACHE */
 			if (smp_cfg & 0x1) {
@@ -3477,7 +3477,7 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 			command_print(CMD, "     INFO-Detail:");
 			riscv_reg_t mpasize = 0;
 			target_read_memory(target, iregion_base, 4, 1, (uint8_t *)&mpasize);
-			command_print(CMD, "                  mpasize : %ld", mpasize);
+			command_print(CMD, "                  mpasize : %ld", (long)mpasize);
 			riscv_reg_t cmo_info = 0;
 			target_read_memory(target, iregion_base + 4, 4, 1, (uint8_t *)&cmo_info);
 			if (cmo_info & 0x1) {
@@ -3494,10 +3494,10 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 			target_read_memory(target, iregion_base + 0x84, 4, 1, (uint8_t *)&mcppi_cfg_hi);
 			if (mcppi_cfg_lo & 0x1) {
 				if (32 == riscv_xlen(target))
-					command_print_sameline(CMD, "                  cppi    : %#lx", mcppi_cfg_lo & (~0x3FF));
+					command_print_sameline(CMD, "                  cppi    : %#lx", (unsigned long)mcppi_cfg_lo & (~0x3FF));
 				else
 					command_print_sameline(CMD, "                  cppi    : %#lx",
-						(mcppi_cfg_hi << 32) | (mcppi_cfg_lo & (~0x3FF)));
+						(unsigned long)((mcppi_cfg_hi << 32) | (mcppi_cfg_lo & (~0x3FF))));
 				print_size(POWER_FOR_TWO(EXTRACT_FIELD(mcppi_cfg_lo, 0x1F << 1) - 1) * KB);
 				command_print(CMD, " ");
 			}
@@ -3508,7 +3508,7 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 	if (csr_mcfg & BIT(4)) {
 		if (riscv_get_register(target, &csr_mfiocfg, CSR_MFIOCFG_INFO + GDB_REGNO_CSR0) == ERROR_OK) {
 			command_print_sameline(CMD, "             FIO:");
-			command_print_sameline(CMD, " %#lx", csr_mfiocfg & (~0x3FF));
+			command_print_sameline(CMD, " %#lx", (unsigned long)(csr_mfiocfg & (~0x3FF)));
 			print_size(POWER_FOR_TWO(EXTRACT_FIELD(csr_mfiocfg, 0x1F << 1) - 1) * KB);
 			command_print(CMD, " ");
 		}
@@ -3518,7 +3518,7 @@ COMMAND_HANDLER(handle_nuclei_cpuinfo)
 	if (csr_mcfg & BIT(5)) {
 		if (riscv_get_register(target, &csr_mppicfg, CSR_MPPICFG_INFO + GDB_REGNO_CSR0) == ERROR_OK) {
 			command_print_sameline(CMD, "             PPI:");
-			command_print_sameline(CMD, " %#lx", csr_mppicfg & (~0x3FF));
+			command_print_sameline(CMD, " %#lx", (unsigned long)csr_mppicfg & (~0x3FF));
 			print_size(POWER_FOR_TWO(EXTRACT_FIELD(csr_mppicfg, 0x1F << 1) - 1) * KB);
 			command_print(CMD, " ");
 		}
@@ -3556,7 +3556,7 @@ uint64_t nuclei_get_dmcustom(struct target *target, uint32_t type, uint32_t hart
 		address = 0x72;
 		if (r->dmi_read(target, &value, address) != ERROR_OK)
 			return ERROR_FAIL;
-		out_data |= value << 32;
+		out_data |= (long)value << 32;
 		return out_data;
 	} else {
 		LOG_ERROR("dmi_read is not implemented for this target.");

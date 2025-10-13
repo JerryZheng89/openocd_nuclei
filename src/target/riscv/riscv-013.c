@@ -71,6 +71,7 @@ void write_memory_sba_simple(struct target *target, target_addr_t addr, uint32_t
 		uint32_t write_size, uint32_t sbcs);
 void read_memory_sba_simple(struct target *target, target_addr_t addr,
 		uint32_t *rd_buf, uint32_t read_size, uint32_t sbcs);
+extern uint64_t nuclei_get_dmcustom(struct target *target, uint32_t type, uint32_t hart_id, uint32_t index);
 
 /**
  * Since almost everything can be accomplish by scanning the dbus register, all
@@ -1680,8 +1681,8 @@ static int examine(struct target *target)
 						set_hartsel(DM_DMCONTROL_DMACTIVE | DM_DMCONTROL_ACKHAVERESET, i));
 			// NOTE: Nuclei added
 			LOG_INFO("coreid=%d, nuclei debug map reg 00: 0x%lx, 16: 0x%lx, 32: 0x%lx", \
-				i, nuclei_get_dmcustom(target, 0, i, 0), nuclei_get_dmcustom(target, 0, i, 16), \
-				nuclei_get_dmcustom(target, 0, i, 32));
+				(int)i, (unsigned long)nuclei_get_dmcustom(target, 0, i, 0),(unsigned long)nuclei_get_dmcustom(target, 0, i, 16), \
+				(unsigned long)nuclei_get_dmcustom(target, 0, i, 32));
 		}
 
 		LOG_DEBUG("Detected %d harts.", dm->hart_count);

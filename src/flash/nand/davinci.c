@@ -564,6 +564,7 @@ static int davinci_write_page_ecc4infix(struct nand_device *nand, uint32_t page,
 	const uint32_t fcr_addr = info->aemif + NANDFCR;
 	const uint32_t ecc4_addr = info->aemif + NAND4BITECC;
 	uint32_t fcr, ecc4;
+	(void)oob_size;
 
 	davinci_write_pagecmd(nand, NAND_CMD_SEQIN, page);
 

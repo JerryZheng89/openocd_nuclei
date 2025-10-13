@@ -2985,6 +2985,7 @@ static bool gdb_handle_vcont_packet(struct connection *connection, const char *p
 	struct target *target = get_target_from_connection(connection);
 	const char *parse = packet;
 	int retval;
+	packet_size = packet_size + 1;
 
 	/* query for vCont supported */
 	if (parse[0] == '?') {
